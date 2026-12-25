@@ -1,0 +1,24 @@
+name = "youbimiku-gateway"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Enable only after verifying BYOK, provider budget and free plan.
+CHAT_ENABLED = "false"
+PROJECT_ID = ""
+PROJECT_NUMBER = ""
+APP_ID = ""
+ACCOUNT_ID = ""
+GATEWAY_ID = ""
+MODEL = "gpt-4o-mini"
+AVATAR_ORIGIN = ""
+
+[[ratelimits]]
+name = "CHAT_LIMIT"
+namespace_id = "70101"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "ASSET_LIMIT"
+namespace_id = "70102"
+simple = { limit = 300, period = 60 }

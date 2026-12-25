@@ -8,9 +8,7 @@ import io.ktor.client.plugins.HttpTimeout
  * アプリのHTTP通信で共有するクライアント。
  *
  * 翻訳とメッセージ報告がそれぞれ[java.net.HttpURLConnection]を組み立てていたのをまとめ、
- * タイムアウトとリダイレクトの扱いを1か所に持たせる。OpenAIのクライアントが使っている
- * Ktorをそのまま使うため、依存は増やさない。
- *
+ * 翻訳・報告用。認証を伴うGatewayはリダイレクトを禁止した専用クライアントを使う。
  * 生成には時間がかかるため初回の通信まで遅延させる。通信と合わせて[kotlinx.coroutines.Dispatchers.IO]
  * の上から使う。プロセスと同じ寿命で使い回すので閉じない。
  */

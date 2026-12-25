@@ -40,16 +40,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.room.Room
-import com.aallam.openai.api.chat.ChatCompletionRequest
-import com.aallam.openai.api.chat.ChatMessage
-import com.aallam.openai.api.chat.ChatRole
-import com.aallam.openai.api.core.FinishReason
-import com.aallam.openai.api.exception.OpenAIIOException
-import com.aallam.openai.api.logging.LogLevel
-import com.aallam.openai.api.model.ModelId
-import com.aallam.openai.client.LoggingConfig
-import com.aallam.openai.client.OpenAI
-import com.aallam.openai.client.OpenAIConfig
 import com.aqua_ix.youbimiku.ads.AdController
 import com.aqua_ix.youbimiku.ads.AdControllerFactory
 import com.aqua_ix.youbimiku.config.AIModelConfig
@@ -80,11 +70,6 @@ import com.aqua_ix.youbimiku.support.SupportControllerFactory
 import com.github.bassaer.chatmessageview.model.Message
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.api.gax.rpc.UnavailableException
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.DatabaseReference
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -100,7 +85,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-
 class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     private lateinit var userAccount: User
     private lateinit var mikuAccount: User
@@ -111,15 +95,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     // AIモデル選択ダイアログ。メインスレッドからのみ触る
     private var aiModelDialog: AlertDialog? = null
 
-    // 初期化はRemoteConfigとFirebaseの取得後になるため、未初期化を判別できるようにnullableで持つ。
-    // メインスレッドで入れ替えてコルーチンからも読むため@Volatileにする
     @Volatile
-    private var openAI: OpenAI? = null
+    private var chatReady = false
 
-    // 生成に使った認証情報。リスナは初回とキャッシュ・再同期で複数回呼ばれるので、
-    // 同じ値での作り直しを避けるために覚えておく（メインスレッドからのみ触る）
-    private var openAICredentials: Pair<String, String?>? = null
-    private lateinit var firebaseDatabase: FirebaseDatabase
     private lateinit var appDatabase: AppDatabase
     private lateinit var navMenu: Menu
     private val adController: AdController = AdControllerFactory.create()
@@ -130,28 +108,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     // 広告の初期化はRemoteConfigの取得完了後になるため、onResume済みかどうかを保持する
     private var isActivityResumed = false
 
-    // Firebaseのリスナは解除しないとActivityの破棄後も保持され続けるため、
-    // onDestroyで外せるように参照を持つ
-    private var openAIReference: DatabaseReference? = null
-    private var openAIListener: ValueEventListener? = null
-    private var avatarCredentialsReference: DatabaseReference? = null
-    private var avatarCredentialsListener: ValueEventListener? = null
-
     private lateinit var webView: WebView
+    private val avatarAssets = AvatarAssets(SystemClock::elapsedRealtime)
 
-    // メインスレッドで受け取ってWebViewのスレッドから読むため@Volatileにする
-    @Volatile
-    private var avatarClientId = ""
-
-    @Volatile
-    private var avatarClientSecret = ""
-
-    // 認証情報の到着を待っているアバターモードへの切り替え要求
-    private var pendingAvatarMode = false
-
-    // 認証情報の取得結果が空だったかどうか。値が変わらない限りリスナーは再発火しないので、
-    // この場合は到着を待たずにエラーにする
-    private var avatarCredentialsFailed = false
     private var pendingAudioPermissionRequest: PermissionRequest? = null
 
     // プロセス再生成前に開いていたアバターページ。次にアバターページを開くときに一度だけ使う
@@ -243,7 +202,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             } else {
                 null
             }
-            if (previousUrl?.startsWith(BuildConfig.AVATAR_BASE_URL) == true) {
+            if (previousUrl != null && Gateway.isAvatarUrl(previousUrl)) {
                 // アバターページ内の履歴を辿る
                 webView.goBack()
             } else {
@@ -283,8 +242,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
         initDatabase()
         showInAppReviewIfNeeded()
 
-        setupChat()
         setupWebView()
+        setupChat()
 
         // RemoteConfigに依存する初期化は取得完了後にまとめて行う
         initRemoteConfig()
@@ -324,7 +283,6 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             "Remote config ready: adNetwork=${RemoteConfigProvider.adNetwork}, " +
                     "adDisplayRequestTimes=${RemoteConfigProvider.adDisplayRequestTimes}, " +
                     "openAIEnabled=${RemoteConfigProvider.isOpenAIEnabled}, " +
-                    "openAIModel=${RemoteConfigProvider.openAIModel}, " +
                     "maxContextMessages=${RemoteConfigProvider.maxContextMessages}, " +
                     "maxContextChars=${RemoteConfigProvider.maxContextChars}"
         }
@@ -337,7 +295,6 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     }
 
     private fun initDatabase() {
-        firebaseDatabase = FirebaseDatabase.getInstance()
         appDatabase = Room.databaseBuilder(
             applicationContext,
             AppDatabase::class.java, "youbimiku"
@@ -345,9 +302,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     }
 
     private fun onOpenAIError() {
-        openAI = null
-        // 同じ認証情報でも作り直せるようにする
-        openAICredentials = null
+        chatReady = false
+
         // 応答待ちの状態はここでは触らない。実行中のリクエストはrunAITaskのfinallyが
         // 必ず解除するので、割り込んで解除するとあとから届いた応答が新しい会話に混ざる
         showErrorMessage(getString(R.string.message_error_openai))
@@ -687,102 +643,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     }
 
     private fun setupOpenAI() {
-        if (RemoteConfigProvider.isOpenAIEnabled != true) {
-            AppLog.e(TAG, "OpenAI is disabled by remote config.")
-            onOpenAIError()
-            return
-        }
-
-        val reference = firebaseDatabase.getReference("secrets/openai")
-        val listener = object : ValueEventListener {
-            override fun onDataChange(dataSnapshot: DataSnapshot) {
-                val apiKey = dataSnapshot.child("apiKey").getValue(String::class.java)
-                val orgId = dataSnapshot.child("orgId").getValue(String::class.java)
-
-                val key = apiKey
-                if (key == null) {
-                    AppLog.e(TAG, "apiKey is null.")
-                    onOpenAIError()
-                    return
-                }
-                createOpenAI(key, orgId)
-            }
-
-            override fun onCancelled(databaseError: DatabaseError) {
-                AppLog.e(TAG, "Database error: ${databaseError.message}")
-                onOpenAIError()
-            }
-        }
-
-        // 呼び出しが複数回になっても重ねて登録しないよう、前のリスナを外してから登録する
-        removeOpenAIListener()
-        openAIReference = reference
-        openAIListener = listener
-        reference.addValueEventListener(listener)
-    }
-
-    /**
-     * OpenAIのクライアントを生成する。
-     *
-     * 生成時にHTTPエンジンの探索（APKの走査）が走り数百msかかるため、
-     * メインスレッドでは行わない。差し替えはメインスレッドに揃えて、
-     * 送信可否の判定（canSendRequest）と食い違わないようにする。
-     */
-    private fun createOpenAI(apiKey: String, orgId: String?) {
-        val credentials = apiKey to orgId
-        if (openAICredentials == credentials) {
-            // 同じ認証情報で作り直しても意味がないので、重い生成を繰り返さない
-            return
-        }
-        openAICredentials = credentials
-        scope.launch {
-            val client = try {
-                OpenAI(
-                    OpenAIConfig(
-                        token = apiKey,
-                        organization = orgId,
-                        // 既定のLogLevel.HeadersはOpenAI-Organization（組織ID）と
-                        // set-cookieを平文でlogcatに出す（APIキーはSDKが伏せる）。
-                        // ヘッダを出さないレベルに落とし、リリースビルドでは何も出さない
-                        logging = LoggingConfig(
-                            logLevel = if (BuildConfig.DEBUG) LogLevel.Info else LogLevel.None
-                        ),
-                    )
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // ログだけに留めると準備中のまま送信できなくなるので、
-                // apiKeyが無い場合と同じようにエラーとして扱う
-                AppLog.e(TAG, "Failed to create the OpenAI client.", e)
-                withContext(Dispatchers.Main) {
-                    if (isDestroyed || isFinishing) {
-                        return@withContext
-                    }
-                    // onOpenAIErrorが記録した認証情報を消すので、次の通知で作り直せる
-                    onOpenAIError()
-                }
-                return@launch
-            }
-            withContext(Dispatchers.Main) {
-                if (isDestroyed || isFinishing) {
-                    return@withContext
-                }
-                if (openAICredentials != credentials) {
-                    // 新しい認証情報での生成が始まっているので、古い結果は捨てる
-                    AppLog.w(TAG, "The OpenAI credentials changed while creating the client.")
-                    return@withContext
-                }
-                openAI = client
-                AppLog.d(TAG) { "OpenAI is ready." }
-            }
-        }
-    }
-
-    private fun removeOpenAIListener() {
-        openAIListener?.let { openAIReference?.removeEventListener(it) }
-        openAIListener = null
-        openAIReference = null
+        chatReady = RemoteConfigProvider.isOpenAIEnabled == true && Gateway.configured
+        if (!chatReady && getAIModel(this) == AIModelConfig.OPEN_AI.name) onOpenAIError()
     }
 
     private fun setupChat() {
@@ -801,57 +663,9 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             }
         }
 
-        val cfReference = firebaseDatabase.getReference("secrets/cloudflare")
-        val cfListener = object : ValueEventListener {
-            override fun onDataChange(dataSnapshot: DataSnapshot) {
-                avatarClientId = dataSnapshot.child("clientId").getValue(String::class.java) ?: ""
-                avatarClientSecret =
-                    dataSnapshot.child("clientSecret").getValue(String::class.java) ?: ""
-
-                if (avatarClientId.isEmpty() || avatarClientSecret.isEmpty()) {
-                    AppLog.e(TAG, "Avatar credentials are missing.")
-                    avatarCredentialsFailed = true
-                    onAvatarCredentialsUnavailable()
-                    return
-                }
-
-                avatarCredentialsFailed = false
-                if (pendingAvatarMode) {
-                    // 認証情報の到着を待っていた切り替え要求を再開する。
-                    // 待たされたのは操作の直後なので、利用者の操作による切り替えとして扱う
-                    pendingAvatarMode = false
-                    toggleAvatarMode(true, userAction = true)
-                } else if (getUIMode(this@MainActivity) != "") {
-                    toggleAvatarMode(getUIMode(this@MainActivity) == UIModeConfig.AVATAR.name)
-                }
-            }
-
-            override fun onCancelled(databaseError: DatabaseError) {
-                AppLog.e(TAG, "Database error: ${databaseError.message}")
-                avatarCredentialsFailed = true
-                onAvatarCredentialsUnavailable()
-            }
+        if (getUIMode(this) != "") {
+            toggleAvatarMode(Gateway.configured && getUIMode(this) == UIModeConfig.AVATAR.name)
         }
-
-        removeAvatarCredentialsListener()
-        avatarCredentialsReference = cfReference
-        avatarCredentialsListener = cfListener
-        cfReference.addValueEventListener(cfListener)
-    }
-
-    private fun removeAvatarCredentialsListener() {
-        avatarCredentialsListener?.let { avatarCredentialsReference?.removeEventListener(it) }
-        avatarCredentialsListener = null
-        avatarCredentialsReference = null
-    }
-
-    private fun onAvatarCredentialsUnavailable() {
-        if (!pendingAvatarMode) {
-            return
-        }
-        pendingAvatarMode = false
-        binding.progressBar.visibility = View.GONE
-        Toast.makeText(this, R.string.avatar_mode_error, Toast.LENGTH_SHORT).show()
     }
 
     private fun showAvatarModeInfoDialog() {
@@ -859,6 +673,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             .setTitle(getString(R.string.avatar_mode_message_title))
             .setMessage(getString(R.string.avatar_mode_message_text))
             .setPositiveButton(R.string.avatar_mode_message_accept) { _, _ ->
+                if (!Gateway.configured) {
+                    setUIMode(this, UIModeConfig.CHAT)
+                    showAIModelDialog(false)
+                    return@setPositiveButton
+                }
                 toggleAvatarMode(true, userAction = true)
 
                 // 初回起動時にアバターモードを選択した場合はチャットモードをOpenAIに設定
@@ -878,6 +697,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
         dialog.show()
     }
 
+    private fun avatarFailure(status: Int) = WebResourceResponse(
+        "text/plain", DEFAULT_CHARSET, status, DEFAULT_REASON_PHRASE,
+        mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(ByteArray(0))
+    )
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
         webView = binding.webView
@@ -895,7 +719,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                 request: WebResourceRequest?
             ): WebResourceResponse? {
                 val url = request?.url.toString()
-                if (url == BuildConfig.AVATAR_BASE_URL || !url.startsWith(BuildConfig.AVATAR_BASE_URL)) {
+                if (!Gateway.isAvatarUrl(url)) {
                     return super.shouldInterceptRequest(view, request)
                 }
 
@@ -906,6 +730,14 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                     return super.shouldInterceptRequest(view, request)
                 }
 
+                val subresource = request?.isForMainFrame == false
+                if (subresource) {
+                    avatarAssets.get(url)?.let {
+                        return WebResourceResponse(it.type, it.encoding, ByteArrayInputStream(it.body))
+                    }
+                }
+                if (Gateway.avatarPause.active()) return avatarFailure(429)
+
                 var connection: HttpURLConnection? = null
                 return try {
                     // connect()が失敗した場合もcatchで閉じられるよう、設定より先に代入する
@@ -915,14 +747,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                         // 応答が返らないまま読み込みが終わらなくならないよう上限を設ける
                         connectTimeout = WEB_REQUEST_CONNECT_TIMEOUT_MS
                         readTimeout = WEB_REQUEST_READ_TIMEOUT_MS
-                        // 元のリクエストのヘッダを引き継いだうえで認証ヘッダを足す
-                        request?.requestHeaders?.forEach { (name, value) ->
-                            if (SKIPPED_REQUEST_HEADERS.none { it.equals(name, true) }) {
-                                setRequestProperty(name, value)
-                            }
+                        instanceFollowRedirects = false
+                        val headers = kotlinx.coroutines.runBlocking {
+                            kotlinx.coroutines.withTimeout(15_000L) { Gateway.headers() }
                         }
-                        setRequestProperty(HEADER_CF_CLIENT_ID, avatarClientId)
-                        setRequestProperty(HEADER_CF_CLIENT_SECRET, avatarClientSecret)
+                        headers.forEach { (name, value) -> setRequestProperty(name, value) }
                         connect()
                     }
 
@@ -937,6 +766,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                     val mimeType = parseMimeType(contentType)
                     val charset = parseCharset(contentType) ?: DEFAULT_CHARSET
                     val statusCode = connection.responseCode
+                    if (statusCode == 429) Gateway.avatarPause.start()
+                    if (statusCode in 300..399) throw IOException("Unexpected avatar redirect")
                     if (statusCode >= HttpURLConnection.HTTP_BAD_REQUEST) {
                         // エラー応答ではinputStreamが例外になる。認証ヘッダを付けずに
                         // WebViewへ取り直させても同じく失敗するので、ステータスコードと
@@ -951,7 +782,15 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                             connection.errorStream ?: ByteArrayInputStream(ByteArray(0))
                         )
                     } else {
-                        WebResourceResponse(mimeType, charset, connection.inputStream)
+                        val stream = if (subresource && statusCode == 200 &&
+                            connection.contentEncoding == null
+                        ) {
+                            avatarAssets.read(
+                                url, mimeType, charset, connection.getHeaderField("X-Avatar-Memory-Cache"),
+                                connection.contentLength, connection.inputStream
+                            )
+                        } else connection.inputStream
+                        WebResourceResponse(mimeType, charset, stream)
                     }
                 } catch (e: Exception) {
                     // サブリソースの失敗はページ表示に影響しないことも多いので記録しない。
@@ -964,7 +803,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                     // 応答を返せない場合は接続を残さない（成功時はWebViewが
                     // ストリームを読み終えるまで閉じられないのでここでは閉じない）
                     connection?.disconnect()
-                    return super.shouldInterceptRequest(view, request)
+                    // 同じURLへの未認証リクエストをWebViewに再送させない
+                    return avatarFailure(503)
                 }
             }
 
@@ -1071,22 +911,15 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     }
 
     private fun loadAvatarPage() {
+        if (!Gateway.configured) return
         val restoredUrl = savedAvatarUrl
         savedAvatarUrl = null
-        if (restoredUrl?.startsWith(BuildConfig.AVATAR_BASE_URL) == true) {
-            AppLog.d(TAG) { "Restore the avatar page: $restoredUrl" }
-            loadAvatarUrl(restoredUrl)
+        if (restoredUrl != null && Gateway.isAvatarUrl(restoredUrl)) {
+            webView.loadUrl(restoredUrl)
             return
         }
-        loadAvatarUrl(BuildConfig.AVATAR_BASE_URL)
-    }
+        webView.loadUrl(Gateway.baseUrl)
 
-    private fun loadAvatarUrl(url: String) {
-        val headers = mapOf(
-            "CF-Access-Client-Id" to avatarClientId,
-            "CF-Access-Client-Secret" to avatarClientSecret
-        )
-        webView.loadUrl(url, headers)
     }
 
     private fun showUserNameDialog(cancelable: Boolean = true) {
@@ -1108,7 +941,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
 
     private fun showAIModelDialog(cancelable: Boolean = true) {
         // RemoteConfig未取得のうちは選択肢を誤って隠さないようにtrue扱いにする
-        val isOpenAIEnabled = RemoteConfigProvider.isOpenAIEnabled ?: true
+        val isOpenAIEnabled = Gateway.configured && RemoteConfigProvider.isOpenAIEnabled != false
         val aiModels = AIModelConfig.entries.filter {
             it != AIModelConfig.OPEN_AI || isOpenAIEnabled
         }.toTypedArray()
@@ -1129,15 +962,6 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                 mikuAccount = getMikuAccountFromAIModel()
                 (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
                 invalidateOptionsMenu()
-                // 初期化に失敗するとonOpenAIError()でopenAIがnullに戻り、以後は誰もsetupOpenAI()を呼ばない。
-                // 「準備中」のまま残らないよう、GPT選択時に準備をやり直す。
-                // openAICredentialsがnullでなければ生成中なので、二重に始めない
-                // RemoteConfig未取得のうちは再試行しない（起動時の初期化がonRemoteConfigReady()で行われるため）
-                if (aiModels[which] == AIModelConfig.OPEN_AI && openAI == null && openAICredentials == null &&
-                    RemoteConfigProvider.isOpenAIEnabled == true
-                ) {
-                    setupOpenAI()
-                }
             }
             .setPositiveButton(R.string.setting_dialog_accept, null)
             .setCancelable(cancelable)
@@ -1305,23 +1129,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
      * 表示モードを切り替える。
      *
      * [userAction]は利用者の操作による切り替えかどうか。起動時の復帰と区別して、
-     * 操作で実際に切り替わったときだけAnalyticsに記録する。認証情報の到着を待つ場合は
-     * ここを一度素通りして後から呼ばれ直すため、記録は呼び出し側ではなくこの中で行う。
+     * 操作で実際に切り替わったときだけAnalyticsに記録する。
      */
     private fun toggleAvatarMode(enable: Boolean = !isAvatarMode, userAction: Boolean = false) {
-        if (enable && (avatarClientId.isEmpty() || avatarClientSecret.isEmpty())) {
-            if (avatarCredentialsFailed) {
-                // 取得結果が空だった場合は待っても届かないので、その場でエラーにする
-                AppLog.e(TAG, "Avatar credentials are unavailable.")
-                Toast.makeText(this, R.string.avatar_mode_error, Toast.LENGTH_SHORT).show()
-                return
-            }
-
-            // 認証情報がまだ届いていないので、待っていることを示して到着後に切り替える
-            AppLog.w(TAG, "Avatar credentials are not ready yet.")
-            pendingAvatarMode = true
-            binding.progressBar.visibility = View.VISIBLE
-            Toast.makeText(this, R.string.avatar_mode_preparing, Toast.LENGTH_SHORT).show()
+        if (enable && !Gateway.configured) {
+            Toast.makeText(this, R.string.avatar_mode_error, Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -1352,7 +1164,6 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             webView.loadUrl("about:blank")
         }
     }
-
 
     override fun onClick(v: View) {
         // 表示・保存・送信で同じ文字列を使うため、送信の入口で切り詰める
@@ -1398,7 +1209,11 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             Toast.makeText(this, R.string.message_waiting_response, Toast.LENGTH_SHORT).show()
             return false
         }
-        if (getAIModel(this) == AIModelConfig.OPEN_AI.name && openAI == null) {
+        if (getAIModel(this) == AIModelConfig.OPEN_AI.name && Gateway.chatPause.active()) {
+            Toast.makeText(this, R.string.message_chat_limit, Toast.LENGTH_SHORT).show()
+            return false
+        }
+        if (getAIModel(this) == AIModelConfig.OPEN_AI.name && !chatReady) {
             // RemoteConfigとFirebaseからの初期化がまだ終わっていない
             AppLog.w(TAG, "OpenAI is not initialized yet.")
             Toast.makeText(this, R.string.message_preparing, Toast.LENGTH_SHORT).show()
@@ -1527,7 +1342,10 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                 // 応答待ちの吹き出しを消してからエラーを並べる。finallyでも解除するが、
                 // 表示のたびに待ち状態が残らないようここで済ませる
                 setSendingState(false)
-                showErrorMessage(getErrorMessage(errorType))
+                showErrorMessage(
+                    if (e is Gateway.QuotaExceeded) getString(R.string.message_chat_limit)
+                    else getErrorMessage(errorType)
+                )
             }
         } finally {
             // 失敗しても応答待ちのまま固まらないように必ず解除する。
@@ -1573,7 +1391,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
         val causes = generateSequence(throwable) { if (it.cause === it) null else it.cause }
             .take(MAX_CAUSE_DEPTH)
         val isNetworkError = causes.any {
-            it is IOException || it is OpenAIIOException || it is UnavailableException
+            it is IOException || it is UnavailableException
         }
         return if (isNetworkError) AIErrorType.NETWORK else AIErrorType.RESPONSE
     }
@@ -1660,8 +1478,8 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     }
 
     private suspend fun openAITask(text: String) {
-        val client = openAI
-        if (client == null) {
+        if (!chatReady) {
+
             // 送信前にも確認しているが、初期化が外れた場合にも黙って終わらないようにする
             AppLog.e(TAG, "OpenAI is not initialized.")
             Analytics.logAIError(AIErrorType.NOT_INITIALIZED, sendingAIModel)
@@ -1677,21 +1495,16 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
         // 上限での切り詰めは送信の入口（truncateUserText）で済んでいる
         AppLog.d(TAG) { "Send to OpenAI: ${text.length} chars" }
 
-        val chatCompletionRequest = ChatCompletionRequest(
-            // モデルはRemoteConfigで差し替えられるようにする（アプリの更新なしに変えられる）
-            model = ModelId(RemoteConfigProvider.openAIModel),
-            messages = buildOpenAIMessages(text),
-            maxTokens = RemoteConfigProvider.maxTokens
-        )
+        val messages = buildOpenAIMessages(text)
 
         // 応答を待たずに届いた分から表示する。長い応答でも黙っている時間が短くなる
         val response = StringBuilder()
-        var finishReason: FinishReason? = null
+        var finishReason: String? = null
         var lastShownAt = 0L
-        client.chatCompletions(chatCompletionRequest).collect { chunk ->
-            val choice = chunk.choices.firstOrNull() ?: return@collect
-            choice.finishReason?.let { finishReason = it }
-            val delta = choice.delta.content
+        Gateway.stream(messages, RemoteConfigProvider.maxTokens).collect { chunk ->
+            chunk.reason?.let { finishReason = it }
+            val delta = chunk.content
+
             if (delta.isNullOrEmpty()) {
                 return@collect
             }
@@ -1713,12 +1526,12 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             // 応答が空のまま末尾に記号を足すと空でなくなってしまうので先に判定する
             fullResponse.isBlank() -> null
             // 上限に達して途切れた場合は、続きがあることが分かるようにする
-            finishReason == FinishReason.Length -> "$fullResponse…"
+            finishReason == "length" -> "$fullResponse…"
             else -> fullResponse
         }
         AppLog.d(TAG) {
             "The OpenAI response is received: ${fullResponse.length} chars, " +
-                    "finishReason=${finishReason?.value}"
+                    "finishReason=${finishReason}"
         }
         receiveMessage(result)
     }
@@ -1731,12 +1544,12 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
     private suspend fun buildOpenAIMessages(sendText: String): List<ChatMessage> {
         val messages = mutableListOf(
             ChatMessage(
-                role = ChatRole.System,
+                role = "system",
                 content = getString(R.string.openai_system_prompt, userAccount.getName()),
             )
         )
         messages.addAll(loadContextMessages(sendText))
-        messages.add(ChatMessage(role = ChatRole.User, content = sendText))
+        messages.add(ChatMessage(role = "user", content = sendText))
         AppLog.d(TAG) { "context messages: ${messages.size - 2}" }
         return messages
     }
@@ -1757,7 +1570,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
      * 切り詰めて比較するので、上限より長い履歴を再送しても二重に送られない。
      */
     private suspend fun loadContextMessages(sendText: String): List<ChatMessage> {
-        val maxMessages = RemoteConfigProvider.maxContextMessages
+        val maxMessages = RemoteConfigProvider.maxContextMessages.coerceAtMost(30)
         val maxChars = RemoteConfigProvider.maxContextChars
         if (maxMessages <= 0 || maxChars <= 0) {
             return emptyList()
@@ -1796,7 +1609,7 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             context.add(
                 ChatMessage(
                     // ミクのIDは標準モデル・GPTモデルで別だが、どちらもミクの発言として渡す
-                    role = if (entity.userId == USER_ID_ME) ChatRole.User else ChatRole.Assistant,
+                    role = if (entity.userId == USER_ID_ME) "user" else "assistant",
                     content = entity.text,
                 )
             )
@@ -1874,8 +1687,6 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
             (webView.parent as? ViewGroup)?.removeView(webView)
             webView.destroy()
         }
-        removeOpenAIListener()
-        removeAvatarCredentialsListener()
         aiModelDialog?.dismiss()
         aiModelDialog = null
         scope.coroutineContext.cancel()
@@ -1937,22 +1748,6 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
         // WebResourceResponseは空のreason phraseを受け付けないため、応答に無い場合に使う
         private const val DEFAULT_REASON_PHRASE = "Error"
         private const val DEFAULT_CHARSET = "utf-8"
-        private const val HEADER_CF_CLIENT_ID = "CF-Access-Client-Id"
-        private const val HEADER_CF_CLIENT_SECRET = "CF-Access-Client-Secret"
 
-        /**
-         * 引き継がないリクエストヘッダ。
-         *
-         * Accept-EncodingはHttpURLConnectionが自分で付けたときだけ透過的に解凍されるため、
-         * こちらから指定すると圧縮されたままWebViewに渡ってしまう。
-         * 条件付きリクエストのヘッダは304・206をWebResourceResponseで表現できず、
-         * 中身のない応答になってしまうため送らない。
-         */
-        private val SKIPPED_REQUEST_HEADERS = setOf(
-            "Accept-Encoding",
-            "If-Modified-Since",
-            "If-None-Match",
-            "Range",
-        )
     }
 }
