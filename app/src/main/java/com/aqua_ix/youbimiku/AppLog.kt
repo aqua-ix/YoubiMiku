@@ -43,7 +43,7 @@ object AppLog {
             listOf(
                 BuildConfig.TRANSLATE_END_POINT,
                 BuildConfig.REPORT_END_POINT,
-                BuildConfig.AVATAR_BASE_URL,
+                Gateway.baseUrl,
                 BuildConfig.DIALOGFLOW_PROJECT_ID,
             )
         )

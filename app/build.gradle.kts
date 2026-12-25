@@ -14,6 +14,9 @@ plugins {
 android {
     compileSdk = 36
     defaultConfig {
+        val gatewayHost = providers.gradleProperty("youbimikuGatewayHost").orElse("").get()
+        require(gatewayHost.matches(Regex("[a-zA-Z0-9.-]*")))
+        buildConfigField("String", "GATEWAY_HOST", "\"$gatewayHost\"")
         applicationId = "comviewaquahp.google.sites.youbimiku"
         minSdk = 24
         targetSdk = 36
@@ -98,7 +101,6 @@ dependencies {
     implementation("androidx.room:room-ktx:$roomVersion")
 
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.23")
-    implementation("com.google.firebase:firebase-database-ktx:21.0.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.1.0") {
         exclude(group = "com.android.support", module = "support-annotations")
     }
@@ -121,10 +123,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
-    implementation(platform("com.aallam.openai:openai-client-bom:3.7.0"))
-    implementation("com.aallam.openai:openai-client")
-    implementation("io.ktor:ktor-client-okhttp")
-
+    implementation("io.ktor:ktor-client-okhttp:2.3.12")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
     implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
     implementation("com.google.firebase:firebase-config-ktx")
     implementation("com.google.firebase:firebase-analytics-ktx")

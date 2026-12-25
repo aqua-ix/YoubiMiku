@@ -14,6 +14,7 @@
     <string name="message_error_openai">申し訳ありません、GPTモデルは現在利用できません。しばらくは標準モデルとの会話をお楽しみください。</string>
     <string name="message_error_ai_response">ごめんなさい、うまく答えられませんでした。少し待ってから、もう一度話しかけてください。</string>
     <string name="message_error_empty_response">ごめんなさい、返す言葉が思いつきませんでした。もう一度話しかけてください。</string>
+    <string name="message_chat_limit">利用上限に達しました。1分ほど待ってからもう一度お試しください。</string>
     <string name="message_preparing">準備中です。少し待ってから送信してください。</string>
     <string name="message_waiting_response">返事を考えています。少し待ってください。</string>
     <string name="message_typing">考えています…</string>

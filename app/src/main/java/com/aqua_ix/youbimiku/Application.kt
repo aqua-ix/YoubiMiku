@@ -53,6 +53,9 @@ class Application : android.app.Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.google.firebase.appcheck.FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+            com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory.getInstance()
+        )
 
         instance = this
 
