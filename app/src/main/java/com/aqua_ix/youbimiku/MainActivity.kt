@@ -1,5 +1,8 @@
 package com.aqua_ix.youbimiku
 
+import companion.core.Message as ContextMessage
+import companion.core.Role
+import companion.memory.recentContext
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -1781,28 +1784,15 @@ class MainActivity : AppCompatActivity(), View.OnClickListener, DialogListener {
                 truncateUserText(newest.text) == sendText
         val history = if (isNewestSameTurn) latest.drop(1) else latest.take(maxMessages)
 
-        // 新しい順に読んでいるので、文字数の上限は新しいものから詰めて古いものを落とす
-        var remainingChars = maxChars
-        val context = mutableListOf<ChatMessage>()
-        for (entity in history) {
-            if (entity.text.isBlank()) {
-                // 空の吹き出しはメッセージとして送れない
-                continue
-            }
-            remainingChars -= entity.text.length
-            if (remainingChars < 0) {
-                break
-            }
-            context.add(
-                ChatMessage(
-                    // ミクのIDは標準モデル・GPTモデルで別だが、どちらもミクの発言として渡す
-                    role = if (entity.userId == USER_ID_ME) ChatRole.User else ChatRole.Assistant,
-                    content = entity.text,
-                )
+        val messages = history.map {
+            ContextMessage(if (it.userId == USER_ID_ME) Role.USER else Role.ASSISTANT, it.text)
+        }
+        return recentContext(messages, maxMessages, maxChars).map {
+            ChatMessage(
+                role = if (it.role == Role.USER) ChatRole.User else ChatRole.Assistant,
+                content = it.text,
             )
         }
-        // 送るのは古い順
-        return context.asReversed()
     }
 
     /**

@@ -87,6 +87,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":companion:memory"))
     testImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.room:room-testing:2.6.1")
     androidTestImplementation("androidx.test.ext:junit-ktx:1.2.1")
