@@ -1,0 +1,14 @@
+{
+  "name": "@youbimiku/vrm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test motion.test.js"
+  },
+  "dependencies": {
+    "@pixiv/three-vrm": "3.4.2",
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
+  }
+}
