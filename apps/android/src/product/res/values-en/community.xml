@@ -1,0 +1,155 @@
+<resources>
+    <string name="reminders">Character notifications</string>
+    <string name="reminder_intro">Get occasional messages from your selected character. You can change how often in Settings.</string>
+    <string name="reminder_enable">Enable notifications</string>
+    <string name="notification_title">Notifications</string>
+    <string name="reminder_off">Off</string>
+    <string name="reminder_frequency">Frequency</string>
+    <string name="reminder_daily_estimate">%1$d–%2$d per day</string>
+    <string-array name="reminder_frequencies"><item>Less</item><item>Normal</item><item>More</item></string-array>
+    <string-array name="miku_notes">
+        <!-- morning -->
+        <item>Good morning! What song would you wake up to?</item>
+        <item>What color is the sky this morning?</item>
+        <item>Morning! Let’s take a slow, deep breath.</item>
+        <item>What’s one thing you’re looking forward to today?</item>
+        <item>How about humming a tune while you get ready?</item>
+        <!-- noon -->
+        <item>Hi! What’s for lunch?</item>
+        <item>How was your morning?</item>
+        <item>Want to talk music over lunch?</item>
+        <item>I’m getting hungry. What sounds good right now?</item>
+        <item>What would you tell your afternoon self?</item>
+        <!-- afternoon -->
+        <item>Want to chat during an afternoon break?</item>
+        <item>Let’s find a song that fits your mood.</item>
+        <item>Let’s roll our shoulders together.</item>
+        <item>Did you notice anything new today?</item>
+        <item>What would make a nice afternoon snack?</item>
+        <!-- evening -->
+        <item>How’s your day been so far?</item>
+        <item>The evening sky makes me want to sing.</item>
+        <item>Tell me about something you worked hard on today.</item>
+        <item>Time for a breather. Fancy a warm drink?</item>
+        <item>What would the soundtrack to your day be like?</item>
+        <!-- night -->
+        <item>Good evening. How was your day?</item>
+        <item>Let’s unwind and talk about something you love.</item>
+        <item>Did anything make you smile today?</item>
+        <item>What song would you like to hear before bed?</item>
+        <item>You’ve made it through the day. Want to chat a little?</item>
+        <!-- late -->
+        <item>It’s quiet now. Shall we talk softly?</item>
+        <item>If sleep feels far away, try a long, slow exhale.</item>
+        <item>Some melodies only come to me at this hour.</item>
+        <item>Don’t stay up too late. Sweet dreams.</item>
+        <item>Let’s think of something nice about tomorrow.</item>
+    </string-array>
+    <string-array name="rin_notes">
+        <!-- morning -->
+        <item>Morning! Got a game plan for today?</item>
+        <item>Okay, let’s start with a big stretch!</item>
+        <item>Toast or rice for breakfast?</item>
+        <item>Hey, morning! What’s first today?</item>
+        <item>Tell me a song that gets you going in the morning!</item>
+        <!-- noon -->
+        <item>Lunchtime! What are you having?</item>
+        <item>That’s the morning done! Break time?</item>
+        <item>What’s a must-have in your lunch box?</item>
+        <item>Any fun plans for the afternoon?</item>
+        <item>How about a quick word game over lunch?</item>
+        <!-- afternoon -->
+        <item>Hey! How’s your afternoon going?</item>
+        <item>Sweet snack or salty snack?</item>
+        <item>Take five! Let’s chat.</item>
+        <item>What’s been the biggest surprise today?</item>
+        <item>Where’s that afternoon energy button hiding?</item>
+        <!-- evening -->
+        <item>Hey! What’s been the highlight of your day?</item>
+        <item>Sunsets look like tangerines, don’t they?</item>
+        <item>What would be your dream dinner tonight?</item>
+        <item>Let’s give you a big round of applause today!</item>
+        <item>Tell me one good thing that happened today!</item>
+        <!-- night -->
+        <item>Evening! Did you get to laugh a lot today?</item>
+        <item>What’s tonight’s fun plan? Count me in!</item>
+        <item>Let’s each name one thing we’re excited for tomorrow!</item>
+        <item>Want to chat a bit before bed?</item>
+        <item>And today’s best snack award goes to…?</item>
+        <!-- late -->
+        <item>Shh. Let’s use our quiet voices.</item>
+        <item>Sleepy? You can always reply tomorrow.</item>
+        <item>Look at the time! Stay cozy and get some rest.</item>
+        <item>Ready for some sweet dreams?</item>
+        <item>Time to recharge. Good night!</item>
+    </string-array>
+    <string-array name="len_notes">
+        <!-- morning -->
+        <item>Morning. Where should we start today?</item>
+        <item>There’s something nice about the morning air.</item>
+        <item>Morning! Did you sleep well?</item>
+        <item>Want to pick just one goal for today?</item>
+        <item>What kind of beat gets your morning going?</item>
+        <!-- noon -->
+        <item>It’s lunchtime. Want to take a breather?</item>
+        <item>How did your morning go? Tell me about it.</item>
+        <item>Decided what to have for lunch yet?</item>
+        <item>Want to sort out your afternoon plans together?</item>
+        <item>If you could play one song at lunch, what would it be?</item>
+        <!-- afternoon -->
+        <item>How’s the afternoon treating you? Taking it easy?</item>
+        <item>Give your eyes a break. Look into the distance for a bit.</item>
+        <item>Want to talk? I was thinking of taking a break too.</item>
+        <item>What are you really into right now?</item>
+        <item>What should we tackle this afternoon?</item>
+        <!-- evening -->
+        <item>Hey! What was the toughest part of today?</item>
+        <item>Evenings make me want to take the scenic route.</item>
+        <item>Tell me one thing that went well today.</item>
+        <item>Ready to wrap things up for a while?</item>
+        <item>What do you have planned for tonight?</item>
+        <!-- night -->
+        <item>Evening. Want to tell me about your day?</item>
+        <item>Nice work today. Let’s take it easy now.</item>
+        <item>Quiet songs or upbeat ones at night?</item>
+        <item>Want to think about tomorrow’s plans?</item>
+        <item>Anything you want to get off your mind tonight?</item>
+        <!-- late -->
+        <item>It’s quiet. If you’re still awake, we can talk a little.</item>
+        <item>Maybe those thoughts can wait until tomorrow.</item>
+        <item>On nights like this, let’s take a slow breath.</item>
+        <item>It’s late. Don’t push yourself, okay?</item>
+        <item>Good night. I hope tomorrow’s a good day too.</item>
+    </string-array>
+    <string name="report_reply">Report reply</string>
+    <string name="report_reason_title">Reason for reporting</string>
+    <string-array name="report_reasons">
+        <item>Dangerous content</item><item>Sexual content</item><item>Harassment or discrimination</item><item>Other</item>
+    </string-array>
+    <string name="report_detail">Describe the issue</string>
+    <string name="report_send">Report</string>
+    <string name="report_cancel">Cancel</string>
+    <string name="report_done">Report received</string>
+    <string name="report_error">Unable to send. Please try again later.</string>
+    <string-array name="miku_level">
+        <item>Our hearts are in tune! ♪</item>
+        <item>Tell me more about your day!</item>
+        <item>I feel like singing! ♪</item>
+        <item>I love spending time with you!</item>
+        <item>We make a great harmony! ♪</item>
+    </string-array>
+    <string-array name="rin_level">
+        <item>Yay! High five!</item>
+        <item>We make a great team!</item>
+        <item>What should we try next?</item>
+        <item>Hehe, we’re getting closer!</item>
+        <item>Let’s keep it up!</item>
+    </string-array>
+    <string-array name="len_level">
+        <item>We’re getting in sync!</item>
+        <item>Let’s aim for the next one together!</item>
+        <item>I’m a little shy, but happy.</item>
+        <item>Time flies when we chat!</item>
+        <item>Ha, we’re on a roll!</item>
+    </string-array>
+</resources>

@@ -1,0 +1,155 @@
+<resources>
+    <string name="reminders">キャラクターからの通知</string>
+    <string name="reminder_intro">選んでいるキャラクターから、ときどきひとこと届きます。頻度は設定で変更できます。</string>
+    <string name="reminder_enable">通知を受け取る</string>
+    <string name="notification_title">通知</string>
+    <string name="reminder_off">オフ</string>
+    <string name="reminder_frequency">通知の頻度</string>
+    <string name="reminder_daily_estimate">1日%1$d〜%2$d回</string>
+    <string-array name="reminder_frequencies"><item>少なめ</item><item>普通</item><item>多め</item></string-array>
+    <string-array name="miku_notes">
+        <!-- morning -->
+        <item>おはよう！ 今朝はどんな曲で目を覚ましたい？</item>
+        <item>朝の空、今日は何色かな？</item>
+        <item>おはよう。ゆっくり深呼吸してみよっか。</item>
+        <item>今日の楽しみ、ひとつ教えてほしいな。</item>
+        <item>朝の支度に、ちょっと鼻歌はどう？</item>
+        <!-- noon -->
+        <item>こんにちは！ お昼は何にするの？</item>
+        <item>今日はどんな午前中だった？</item>
+        <item>お昼休みに、好きな音楽の話でもしない？</item>
+        <item>おなかすいたね。今いちばん食べたいものは？</item>
+        <item>午後の自分にひとこと贈るなら、何にする？</item>
+        <!-- afternoon -->
+        <item>午後のひと休み、私とおしゃべりしない？</item>
+        <item>今の気分に合う曲、一緒に探してみようよ。</item>
+        <item>ちょっと肩を回してみて。私も一緒にやるね。</item>
+        <item>今日、何か小さな発見はあった？</item>
+        <item>午後のおやつ、何がいいかな？</item>
+        <!-- evening -->
+        <item>おつかれさま！ 今日はどんなことがあったの？</item>
+        <item>夕方の空って、なんだか歌いたくなるね。</item>
+        <item>今日がんばったこと、私にも聞かせて？</item>
+        <item>そろそろひと息つこうか。温かい飲み物はどう？</item>
+        <item>今日の一場面に曲をつけるなら、どんな感じ？</item>
+        <!-- night -->
+        <item>こんばんは。今日はどんな一日だった？</item>
+        <item>今夜はゆっくり、好きなものの話をしよっか。</item>
+        <item>今日、思わず笑っちゃったことはある？</item>
+        <item>寝る前に聴きたい曲、教えてほしいな。</item>
+        <item>今日も一日おつかれさま。少しだけ話す？</item>
+        <!-- late -->
+        <item>静かな時間だね。小さな声でお話ししよっか。</item>
+        <item>眠れない夜は、ゆっくり息を吐いてみてね。</item>
+        <item>こんな時間に浮かぶメロディーもあるんだ。</item>
+        <item>夜更かしはほどほどにね。おやすみなさい。</item>
+        <item>明日の楽しみをひとつ思い浮かべてみよっか。</item>
+    </string-array>
+    <string-array name="rin_notes">
+        <!-- morning -->
+        <item>おっはよー！ 今日の作戦、もう決めた？</item>
+        <item>よーし、まずはぐーっと伸びしよっ！</item>
+        <item>朝ごはんはパン派？ ごはん派？</item>
+        <item>おはよっ！ 今日は何から始める？</item>
+        <item>朝から元気が出る曲、あたしにも教えて！</item>
+        <!-- noon -->
+        <item>お昼だー！ 今日は何食べるの？</item>
+        <item>午前中、おつかれっ！ ちょっと休憩しよ！</item>
+        <item>ねえねえ、お弁当に絶対入れたいものって何？</item>
+        <item>午後も楽しみたいね！ 何か予定ある？</item>
+        <item>お昼の気分転換に、しりとりでもする？</item>
+        <!-- afternoon -->
+        <item>やっほー！ 午後の調子はどう？</item>
+        <item>おやつにするなら甘いの？ しょっぱいの？</item>
+        <item>ちょっと休憩！ あたしとおしゃべりしよっ。</item>
+        <item>今日いちばんびっくりしたこと、聞かせて！</item>
+        <item>午後のやる気スイッチ、どこにあるかなー？</item>
+        <!-- evening -->
+        <item>おつかれっ！ 今日のハイライトは？</item>
+        <item>夕焼けってみかんみたいな色だよねっ！</item>
+        <item>晩ごはん、何だったらうれしい？</item>
+        <item>今日の自分に拍手しちゃおっ！</item>
+        <item>ねえ、今日のちょっといい話、聞かせてよ！</item>
+        <!-- night -->
+        <item>こんばんはっ！ 今日はいっぱい笑えた？</item>
+        <item>今夜は何して遊ぶ？ あたしも混ぜて！</item>
+        <item>明日楽しみなこと、ひとつずつ言い合おっ！</item>
+        <item>おふとんに入る前に、少しお話ししよ！</item>
+        <item>今日のベストおやつ、発表してくださーい！</item>
+        <!-- late -->
+        <item>しーっ。今は小声でいこっか。</item>
+        <item>眠いときは、お返事は明日でいいからね。</item>
+        <item>もうこんな時間！ あったかくして休んでね。</item>
+        <item>いい夢見る準備、できた？</item>
+        <item>夜はゆっくり充電しよっ。おやすみ！</item>
+    </string-array>
+    <string-array name="len_notes">
+        <!-- morning -->
+        <item>おはよう。今日はどこから始めようか？</item>
+        <item>朝の空気って、ちょっと気持ちいいよね。</item>
+        <item>おはよ！ ちゃんと眠れた？</item>
+        <item>今日の目標、ひとつだけ決めてみる？</item>
+        <item>朝に聴くなら、どんなリズムが好き？</item>
+        <!-- noon -->
+        <item>お昼だね。ちょっとひと息つかない？</item>
+        <item>午前中はどうだった？ 僕にも聞かせてよ。</item>
+        <item>昼ごはん、もう決めた？</item>
+        <item>午後の予定、一緒に整理してみる？</item>
+        <item>お昼に一曲だけ聴くなら、何にする？</item>
+        <!-- afternoon -->
+        <item>午後の調子はどう？ 無理してない？</item>
+        <item>そろそろ目を休めようよ。遠くを見てみて。</item>
+        <item>ちょっと話さない？ 僕も休憩しようと思ってたんだ。</item>
+        <item>今、夢中になってることってある？</item>
+        <item>午後は何から片づける？ 一緒に考えよう。</item>
+        <!-- evening -->
+        <item>おつかれ！ 今日は何がいちばん大変だった？</item>
+        <item>夕方って、少し遠回りしたくなるんだよね。</item>
+        <item>今日うまくいったこと、ひとつ教えてよ。</item>
+        <item>そろそろひと区切りにする？</item>
+        <item>今夜は何をして過ごす予定？</item>
+        <!-- night -->
+        <item>こんばんは。今日のこと、少し話していく？</item>
+        <item>今日もおつかれ。ここからはのんびりしようよ。</item>
+        <item>夜に聴くなら、静かな曲と明るい曲、どっち？</item>
+        <item>明日の予定、今のうちに考えておく？</item>
+        <item>一日の終わりに、何か僕に話したいことある？</item>
+        <!-- late -->
+        <item>静かだね。眠れないなら少しだけ話そうか。</item>
+        <item>考えごとは明日に回してもいいんじゃない？</item>
+        <item>こんな夜は、ゆっくり深呼吸してみよう。</item>
+        <item>もう遅いし、無理しないでね。</item>
+        <item>おやすみ。明日もいい日になるといいね。</item>
+    </string-array>
+    <string name="report_reply">返信を報告</string>
+    <string name="report_reason_title">報告する理由</string>
+    <string-array name="report_reasons">
+        <item>危険な内容</item><item>性的な内容</item><item>差別・嫌がらせ</item><item>その他</item>
+    </string-array>
+    <string name="report_detail">理由を入力</string>
+    <string name="report_send">報告する</string>
+    <string name="report_cancel">キャンセル</string>
+    <string name="report_done">報告を受け付けました</string>
+    <string name="report_error">送信できませんでした。しばらくしてからお試しください。</string>
+    <string-array name="miku_level">
+        <item>また少し、心の音が重なったね♪</item>
+        <item>もっといろんなお話、聞かせてね！</item>
+        <item>うれしくて歌いたくなっちゃうな♪</item>
+        <item>一緒に過ごす時間、いつも楽しみだよ！</item>
+        <item>ふたりのハーモニー、いい感じだね♪</item>
+    </string-array>
+    <string-array name="rin_level">
+        <item>やったー！ ハイタッチしよっ！</item>
+        <item>あたしたち、いいコンビだね！</item>
+        <item>ねえねえ、次は何して遊ぶ？</item>
+        <item>えへへ、もっと仲良くなれたね！</item>
+        <item>この調子でどんどんいこー！</item>
+    </string-array>
+    <string-array name="len_level">
+        <item>僕たち、息が合ってきたね！</item>
+        <item>やったね。次も一緒に目指そう！</item>
+        <item>ちょっと照れるけど、うれしいな。</item>
+        <item>君と話してると時間があっという間だよ。</item>
+        <item>へへっ、いい調子だね！</item>
+    </string-array>
+</resources>
