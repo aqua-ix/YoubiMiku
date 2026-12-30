@@ -1,0 +1,24 @@
+<resources>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="terms">Terms of Use</string>
+    <string name="about">About this app</string>
+    <string name="oss">OSS licenses</string>
+    <string name="character_rights">Character credits</string>
+    <string name="bundled_models">Bundled 3D models</string>
+    <string name="load_failed">Unable to load information.</string>
+    <string name="version">Version %1$s (%2$d)</string>
+    <string name="summary">Chat with Miku and friends and grow closer with each conversation.</string>
+    <string name="voice_input">Voice input</string>
+    <string name="voice_cancel">Cancel voice input</string>
+    <string name="voice_retry">Retry</string>
+    <string name="voice_unavailable">Unavailable</string>
+    <string name="voice_permission">Allow mic</string>
+    <string name="chat_reset">Refills at %1$s</string>
+    <string name="remaining_chats">Chats remaining %1$d / %2$d</string>
+    <string name="watch_ad">Watch an ad for 10 more chats</string>
+    <string name="no_ad">Ad unavailable</string>
+    <string name="checking_reward">Checking reward</string>
+    <string name="achievements">Play Games achievements</string>
+    <string name="no_quota">Could not load remaining chats</string>
+    <string name="games_connect">Connect Play Games</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="terms">利用規約</string>
+    <string name="about">このアプリについて</string>
+    <string name="oss">OSSライセンス</string>
+    <string name="character_rights">キャラクターの権利表記</string>
+    <string name="bundled_models">同梱3Dモデル</string>
+    <string name="load_failed">情報を読み込めませんでした。</string>
+    <string name="version">バージョン %1$s (%2$d)</string>
+    <string name="summary">ミクたちとおしゃべりしながら、きずなを深めるアプリです。</string>
+    <string name="fan_work" />
+    <string name="voice_input">音声入力</string>
+    <string name="voice_cancel">音声入力を中止</string>
+    <string name="voice_retry">再試行</string>
+    <string name="voice_unavailable">利用不可</string>
+    <string name="voice_permission">要許可</string>
+    <string name="chat_reset">%1$sに回復</string>
+    <string name="remaining_chats">残りトーク %1$d / %2$d 回</string>
+    <string name="watch_ad">動画広告を見てトークを10回追加</string>
+    <string name="no_ad">広告を準備できませんでした</string>
+    <string name="checking_reward">報酬を確認しています</string>
+    <string name="achievements">Play Games の実績</string>
+    <string name="no_quota">トークの残り回数を取得できませんでした</string>
+    <string name="games_connect">Play Games に接続</string>
+</resources>

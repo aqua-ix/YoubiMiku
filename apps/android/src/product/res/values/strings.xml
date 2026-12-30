@@ -1,0 +1,12 @@
+<resources>
+    <string name="miku">初音ミク</string>
+    <string name="rin">鏡音リン</string>
+    <string name="len">鏡音レン</string>
+    <string name="miku_hello">こんにちは！ 今日は何を話そうか？</string>
+    <string name="rin_hello">やっほー！ 今日いちばん楽しかったこと、教えて！</string>
+    <string name="len_hello">おかえり！ 今日はどんな一日だった？</string>
+    <string name="fan_work">※このアプリは非公式の二次創作です。</string>
+    <string name="model_by">"モデル制作　%1$s"</string>
+    <string name="unspecified">記載なし</string>
+    <string name="character_credit"><![CDATA[この作品は<a href=\"https://piapro.jp/license/pcl/summary\">ピアプロ・キャラクター・ライセンス</a>に基づいてクリプトン・フューチャー・メディア株式会社のキャラクター「初音ミク」「鏡音リン」「鏡音レン」を描いたものです。]]></string>
+</resources>

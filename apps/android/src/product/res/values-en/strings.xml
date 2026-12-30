@@ -1,0 +1,12 @@
+<resources>
+    <string name="miku">Hatsune Miku</string>
+    <string name="rin">Kagamine Rin</string>
+    <string name="len">Kagamine Len</string>
+    <string name="miku_hello">Hi! What’s on your mind today?</string>
+    <string name="rin_hello">Hey! What was the best part of your day?</string>
+    <string name="len_hello">Welcome back! How was your day?</string>
+    <string name="fan_work">※ This is an unofficial fan app.</string>
+    <string name="model_by">"Model by %1$s"</string>
+    <string name="unspecified">Not specified</string>
+    <string name="character_credit"><![CDATA[Original character illustrations<br/><br/>Hatsune Miku by <a href=\"https://piapro.net/\">Crypton Future Media, INC. 2007</a> is licensed under a <a href=\"https://creativecommons.org/licenses/by-nc/3.0/deed.en_US\">Creative Commons Attribution-NonCommercial 3.0 Unported License</a>.<br/><br/>Kagamine Rin by <a href=\"https://piapro.net/\">Crypton Future Media, INC. 2007</a> is licensed under a <a href=\"https://creativecommons.org/licenses/by-nc/3.0/deed.en_US\">Creative Commons Attribution-NonCommercial 3.0 Unported License</a>.<br/><br/>Kagamine Len by <a href=\"https://piapro.net/\">Crypton Future Media, INC. 2007</a> is licensed under a <a href=\"https://creativecommons.org/licenses/by-nc/3.0/deed.en_US\">Creative Commons Attribution-NonCommercial 3.0 Unported License</a>.<br/><br/>Based on a work at <a href=\"https://piapro.net/license\">https://piapro.net/license</a>.]]></string>
+</resources>
