@@ -1,0 +1,18 @@
+{
+  "name": "youbimiku-viewer",
+  "main": "src/viewer.ts",
+  "compatibility_date": "2025-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../providers/vrm/build/site",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "vars": {
+    "PROJECT_NUMBER": "1077354825445",
+    "APP_ID": "1:1077354825445:android:15e6737887aba863ed760c",
+    "PREVIEW_APP_ID": "1:1077354825445:android:618a7de2319b4eb0ed760c"
+  }
+}
